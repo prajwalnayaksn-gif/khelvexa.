@@ -1,0 +1,588 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Public role and verification state for a Khelvexa user without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["athlete", "scout", "organiser", "admin"] },
+        "verificationStatus": { "type": "string", "enum": ["ACTIVE", "PENDING_VERIFICATION", "UNDER_REVIEW", "ADDITIONAL_INFO_REQUIRED", "APPROVED", "REJECTED", "SUSPENDED"] },
+        "canPublishPaidEvents": { "type": "boolean" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "ageGroup": { "type": "string", "enum": ["U-16", "U-19", "U-23", "Senior"] },
+        "isMinor": { "type": "boolean" },
+        "guardianConsentVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "verificationStatus", "canPublishPaidEvents", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII, verification evidence, and guardian consent details readable only by owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 24 },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "district": { "type": "string", "maxLength": 80 },
+        "athleteCategory": { "type": "string", "maxLength": 40 },
+        "organisationName": { "type": "string", "maxLength": 120 },
+        "organiserCategory": { "type": "string", "maxLength": 60 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "scoutingExpertiseJson": { "type": "string", "maxLength": 1000 },
+        "geographicalCoverage": { "type": "string", "maxLength": 200 },
+        "authorisationLetterRef": { "type": "string", "maxLength": 200 },
+        "supportingCredentials": { "type": "string", "maxLength": 400 },
+        "applicantPhotoUrl": { "type": "string", "maxLength": 180000 },
+        "experienceSummary": { "type": "string", "maxLength": 500 },
+        "verificationPath": { "type": "string", "enum": ["independent", "organisation"] },
+        "identityDocRef": { "type": "string", "maxLength": 200 },
+        "professionalEvidence": { "type": "string", "maxLength": 400 },
+        "organisationProof": { "type": "string", "maxLength": 400 },
+        "guardianName": { "type": "string", "maxLength": 80 },
+        "guardianContact": { "type": "string", "maxLength": 40 },
+        "guardianConsentGiven": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "phone", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User appearance, privacy, notification, accessibility, and session control preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "theme": { "type": "string", "enum": ["light", "dark", "system"] },
+        "language": { "type": "string", "maxLength": 40 },
+        "settingsJson": { "type": "string", "maxLength": 8000 },
+        "sessionsInvalidatedAfter": { "type": "string", "maxLength": 40 },
+        "deletionRequestedAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "theme", "settingsJson", "updatedAt"]
+    },
+    "SavedEventRecord": {
+      "title": "SavedEventRecord",
+      "description": "Saved/bookmarked event reference scoped to a user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "eventId", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted server/admin registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "AthleteIdentity": {
+      "title": "AthleteIdentity",
+      "description": "Digital athlete sports identity profile with privacy tier and minor safety flags.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "discipline": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "age": { "type": "number" },
+        "ageGroup": { "type": "string", "enum": ["U-16", "U-19", "U-23", "Senior"] },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "isMinor": { "type": "boolean" },
+        "guardianConsentApproved": { "type": "boolean" },
+        "privacyTier": { "type": "string", "enum": ["Verified Scouts Only", "Public Athlete ID", "Private"] },
+        "photoUrl": { "type": "string", "maxLength": 180000 },
+        "club": { "type": "string", "maxLength": 100 },
+        "availability": { "type": "string", "enum": ["Open for Trials", "In Season", "National Camp"] },
+        "personalBest": { "type": "string", "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "competitionHistoryJson": { "type": "string", "maxLength": 12000 },
+        "performanceVideosJson": { "type": "string", "maxLength": 8000 },
+        "verified": { "type": "boolean" },
+        "restrictedDiscovery": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "sport", "city", "state", "createdAt", "updatedAt"]
+    },
+    "ScoutProfile": {
+      "title": "ScoutProfile",
+      "description": "Scout verification profile supporting independent and organisation-affiliated scouts.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "verificationPath": { "type": "string", "enum": ["independent", "organisation"] },
+        "sportSpecialisation": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "scoutingExpertiseJson": { "type": "string", "maxLength": 1000 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "geographicalCoverage": { "type": "string", "maxLength": 200 },
+        "photoUrl": { "type": "string", "maxLength": 180000 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "organisationName": { "type": "string", "maxLength": 120 },
+        "verificationStatus": { "type": "string", "enum": ["PENDING_VERIFICATION", "UNDER_REVIEW", "ADDITIONAL_INFO_REQUIRED", "APPROVED", "REJECTED", "SUSPENDED"] },
+        "verifiedBadge": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "verificationPath", "sportSpecialisation", "city", "state", "verificationStatus", "verifiedBadge", "createdAt", "updatedAt"]
+    },
+    "OrganiserProfile": {
+      "title": "OrganiserProfile",
+      "description": "Event organiser verification and paid publishing capability profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "organisationName": { "type": "string", "maxLength": 120 },
+        "organiserCategory": { "type": "string", "maxLength": 60 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "verificationStatus": { "type": "string", "enum": ["PENDING_VERIFICATION", "APPROVED", "REJECTED", "SUSPENDED"] },
+        "canPublishPaidEvents": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "city", "state", "verificationStatus", "canPublishPaidEvents", "createdAt", "updatedAt"]
+    },
+    "PerformanceLog": {
+      "title": "PerformanceLog",
+      "description": "Recorded athletic performance metric under an athlete profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "value": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "eventNote": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "label", "value", "unit", "eventNote", "createdAt"]
+    },
+    "TrainingSessionLog": {
+      "title": "TrainingSessionLog",
+      "description": "Detailed training session history entry for an athlete.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "focusArea": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "durationMinutes": { "type": "number" },
+        "intensity": { "type": "string", "enum": ["Recovery", "Moderate", "High", "Peak Trial"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "sessionTitle", "focusArea", "durationMinutes", "intensity", "createdAt"]
+    },
+    "AchievementRecord": {
+      "title": "AchievementRecord",
+      "description": "Competitive medal or milestone record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "level": { "type": "string", "enum": ["District", "State", "National", "International"] },
+        "medal": { "type": "string", "enum": ["Gold", "Silver", "Bronze", "Finalist", "MVP"] },
+        "venue": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "verification": { "type": "string", "enum": ["AI-Verified", "Federation Official", "Pending Review"] },
+        "certificateCode": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "certificateAttachmentRef": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "title", "sport", "level", "medal", "venue", "verification", "createdAt"]
+    },
+    "SportsEvent": {
+      "title": "SportsEvent",
+      "description": "Published tournament, combine, or trial event with monetisation package and moderation status.",
+      "type": "object",
+      "properties": {
+        "organiserUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organiserName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "organiserRole": { "type": "string", "enum": ["athlete", "scout", "organiser", "admin"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "eventType": { "type": "string", "maxLength": 60 },
+        "level": { "type": "string", "enum": ["District", "State", "National", "Combine"] },
+        "ageGroup": { "type": "string", "enum": ["U-16", "U-19", "U-23", "Senior", "All Categories"] },
+        "dateRange": { "type": "string", "minLength": 3, "maxLength": 60 },
+        "startTime": { "type": "string", "maxLength": 40 },
+        "registrationDeadline": { "type": "string", "maxLength": 60 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "entryFee": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "isPaid": { "type": "boolean" },
+        "eligibility": { "type": "string", "maxLength": 300 },
+        "posterUrl": { "type": "string", "maxLength": 180000 },
+        "externalRegistrationUrl": { "type": "string", "maxLength": 300 },
+        "useBuiltInRegistration": { "type": "boolean" },
+        "packageTier": { "type": "string", "enum": ["basic", "featured", "sponsored"] },
+        "packagePriceInr": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["NOT_REQUIRED", "PENDING_PAYMENT", "PAID_VERIFIED"] },
+        "moderationStatus": { "type": "string", "enum": ["APPROVED", "PENDING_APPROVAL", "REJECTED", "CHANGES_REQUESTED"] },
+        "isFeatured": { "type": "boolean" },
+        "isSponsored": { "type": "boolean" },
+        "razorpayOrderId": { "type": "string", "maxLength": 80 },
+        "razorpayPaymentId": { "type": "string", "maxLength": 80 },
+        "totalSpots": { "type": "number" },
+        "spotsLeft": { "type": "number" },
+        "description": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organiserUid", "organiserName", "title", "sport", "level", "dateRange", "location", "state", "entryFee", "isPaid", "packageTier", "packagePriceInr", "paymentStatus", "moderationStatus", "isFeatured", "isSponsored", "totalSpots", "spotsLeft", "createdAt"]
+    },
+    "EventRegistration": {
+      "title": "EventRegistration",
+      "description": "Athlete registration for a specific sports event.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128 },
+        "athleteUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organiserUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "athleteName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "city": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Confirmed", "Shortlisted", "Checked In", "Withdrawn"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["athleteUid", "organiserUid", "athleteName", "sport", "status", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "LinkedIn-inspired sports community post with media and moderation state.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorRole": { "type": "string", "enum": ["athlete", "scout", "organiser", "admin"] },
+        "authorSport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "authorCity": { "type": "string", "maxLength": 60 },
+        "postType": { "type": "string", "enum": ["Training Log", "Milestone", "Trial Update", "Achievement Share", "Event Participation", "Photo Update", "Training Video"] },
+        "content": { "type": "string", "minLength": 2, "maxLength": 1200 },
+        "metricHighlight": { "type": "string", "maxLength": 120 },
+        "mediaType": { "type": "string", "enum": ["none", "image", "video"] },
+        "mediaUrl": { "type": "string", "maxLength": 180000 },
+        "linkedAchievementTitle": { "type": "string", "maxLength": 120 },
+        "linkedEventTitle": { "type": "string", "maxLength": 140 },
+        "likesCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "moderationStatus": { "type": "string", "enum": ["ACTIVE", "HIDDEN_BY_ADMIN", "UNDER_REVIEW"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "authorRole", "authorSport", "postType", "content", "mediaType", "likesCount", "sharesCount", "moderationStatus", "createdAt", "updatedAt"]
+    },
+    "PostLike": {
+      "title": "PostLike",
+      "description": "Like marker for a community post.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment under a community post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "authorRole": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorUid", "authorName", "authorRole", "text", "createdAt"]
+    },
+    "ContactRequest": {
+      "title": "ContactRequest",
+      "description": "Privacy-aware scout-to-athlete contact request requiring athlete consent and minor guardian safeguards.",
+      "type": "object",
+      "properties": {
+        "scoutUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "scoutName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "scoutOrganisation": { "type": "string", "maxLength": 120 },
+        "athleteUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "athleteName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "purpose": { "type": "string", "enum": ["Trial Invitation", "Academy Evaluation", "Scholarship Discussion"] },
+        "message": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "athleteIsMinor": { "type": "boolean" },
+        "guardianConsentConfirmed": { "type": "boolean" },
+        "guardianName": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["PENDING_ATHLETE_CONSENT", "ACCEPTED", "REJECTED", "BLOCKED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scoutUid", "scoutName", "athleteUid", "athleteName", "sport", "purpose", "message", "athleteIsMinor", "guardianConsentConfirmed", "status", "createdAt", "updatedAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User-submitted report for inappropriate posts, users, or events.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["post", "user", "event"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetLabel": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "details": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "targetLabel", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "SafetyBlock": {
+      "title": "SafetyBlock",
+      "description": "User block relationship preventing unwanted contact.",
+      "type": "object",
+      "properties": {
+        "blockerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "reason": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerUid", "blockedUid", "blockedName", "createdAt"]
+    },
+    "PackagePricingConfig": {
+      "title": "PackagePricingConfig",
+      "description": "Administrator-configurable pricing for Basic, Featured, and Sponsored event packages.",
+      "type": "object",
+      "properties": {
+        "basicPriceInr": { "type": "number" },
+        "featuredPriceInr": { "type": "number" },
+        "sponsoredPriceInr": { "type": "number" },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["basicPriceInr", "featuredPriceInr", "sponsoredPriceInr", "updatedByUid", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Server-verified Razorpay event promotion transaction.",
+      "type": "object",
+      "properties": {
+        "organiserUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "organiserName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "packageTier": { "type": "string", "enum": ["basic", "featured", "sponsored"] },
+        "amountInr": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "razorpayOrderId": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "razorpayPaymentId": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "serverVerificationSignature": { "type": "string", "minLength": 8, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["VERIFIED", "PENDING_ADMIN_REVIEW", "REFUNDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organiserUid", "organiserName", "eventId", "eventTitle", "packageTier", "amountInr", "currency", "razorpayOrderId", "razorpayPaymentId", "serverVerificationSignature", "status", "createdAt", "updatedAt"]
+    },
+    "VerificationRequest": {
+      "title": "VerificationRequest",
+      "description": "Verification review ticket for scout, organiser, or athlete achievement with optional Gemini AI triage report and reconsideration.",
+      "type": "object",
+      "properties": {
+        "subjectUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subjectRole": { "type": "string", "enum": ["athlete", "scout", "organiser"] },
+        "applicantEmail": { "type": "string", "maxLength": 160 },
+        "applicantPhone": { "type": "string", "maxLength": 24 },
+        "applicantPhotoUrl": { "type": "string", "maxLength": 180000 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "scoutingExpertiseJson": { "type": "string", "maxLength": 1000 },
+        "geographicalCoverage": { "type": "string", "maxLength": 200 },
+        "authorisationLetterRef": { "type": "string", "maxLength": 200 },
+        "supportingCredentials": { "type": "string", "maxLength": 400 },
+        "verificationPath": { "type": "string", "enum": ["independent", "organisation"] },
+        "organisationName": { "type": "string", "maxLength": 120 },
+        "experienceSummary": { "type": "string", "maxLength": 600 },
+        "professionalEvidence": { "type": "string", "maxLength": 600 },
+        "documentUrl": { "type": "string", "maxLength": 500 },
+        "privateDocumentDataUrl": { "type": "string", "maxLength": 180000 },
+        "documentAttachmentName": { "type": "string", "maxLength": 160 },
+        "documentMimeType": { "type": "string", "maxLength": 80 },
+        "sport": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "claimTitle": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "documentHash": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "aiReadinessScore": { "type": "number" },
+        "aiReportJson": { "type": "string", "maxLength": 16000 },
+        "reconsiderationNote": { "type": "string", "maxLength": 800 },
+        "additionalDocsNote": { "type": "string", "maxLength": 400 },
+        "adminDecisionNote": { "type": "string", "maxLength": 600 },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "reviewedByEmail": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["Pending Review", "Under Review", "Additional Information Required", "Approved", "Rejected", "Suspended", "Needs Info", "Flagged"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["subjectUid", "subjectName", "subjectRole", "sport", "claimTitle", "status", "createdAt", "updatedAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "User-scoped notification message.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "description", "read", "createdAt"]
+    },
+    "AuditLogRecord": {
+      "title": "AuditLogRecord",
+      "description": "Immutable security and administrative audit trail event.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "enum": ["athlete", "scout", "organiser", "admin"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["verification", "user", "event", "post", "settings", "security"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Public role and verification state (non-PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated user PII, guardian consent, submitted evidence, and settings."
+    },
+    "/users/{userId}/savedEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/SavedEventRecord" },
+      "description": "User's saved events."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator lookup table."
+    },
+    "/athletes/{athleteId}": {
+      "schema": { "$ref": "#/entities/AthleteIdentity" },
+      "description": "Athlete sports identity records."
+    },
+    "/athleteProfiles/{athleteId}": {
+      "schema": { "$ref": "#/entities/AthleteIdentity" },
+      "description": "Normalized athlete profile documents."
+    },
+    "/scoutProfiles/{scoutId}": {
+      "schema": { "$ref": "#/entities/ScoutProfile" },
+      "description": "Normalized scout verification and specialty records."
+    },
+    "/organiserProfiles/{organiserId}": {
+      "schema": { "$ref": "#/entities/OrganiserProfile" },
+      "description": "Normalized organiser verification and paid publishing capability records."
+    },
+    "/athletes/{athleteId}/performanceLogs/{logId}": {
+      "schema": { "$ref": "#/entities/PerformanceLog" },
+      "description": "Athlete performance metrics subcollection."
+    },
+    "/athletes/{athleteId}/trainingLogs/{logId}": {
+      "schema": { "$ref": "#/entities/TrainingSessionLog" },
+      "description": "Athlete training history subcollection."
+    },
+    "/athletes/{athleteId}/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/AchievementRecord" },
+      "description": "Athlete verified achievements subcollection."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/SportsEvent" },
+      "description": "Sporting events, trials, and monetised listings."
+    },
+    "/events/{eventId}/registrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "Athlete registrations per event."
+    },
+    "/eventRegistrations/{registrationId}": {
+      "schema": { "$ref": "#/entities/EventRegistration" },
+      "description": "Normalized top-level event registrations collection."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "LinkedIn-inspired sports community feed posts."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLike" },
+      "description": "Atomic post likes."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on community posts."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Normalized top-level community comments collection."
+    },
+    "/contactRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ContactRequest" },
+      "description": "Scout-to-athlete contact requests with consent and minor guardian checks."
+    },
+    "/safetyReports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Moderation reports for posts, users, and events."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Normalized safety and content reports collection."
+    },
+    "/safetyBlocks/{blockId}": {
+      "schema": { "$ref": "#/entities/SafetyBlock" },
+      "description": "User block records."
+    },
+    "/packages/{packageConfigId}": {
+      "schema": { "$ref": "#/entities/PackagePricingConfig" },
+      "description": "Administrator-configurable event monetisation package pricing."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Razorpay server-verified payment records."
+    },
+    "/verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/VerificationRequest" },
+      "description": "Admin verification queue."
+    },
+    "/verificationRequests/{verificationId}": {
+      "schema": { "$ref": "#/entities/VerificationRequest" },
+      "description": "Normalized scout and organiser verification queue with Gemini AI reports."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationRecord" },
+      "description": "User notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogRecord" },
+      "description": "Immutable security and verification audit trail."
+    }
+  }
+}

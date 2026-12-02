@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'prajwalnayaksn@gmail.com';
+    }
+
+    function isAllowedImage() {
+      return request.resource != null &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+
+    function isAllowedMedia() {
+      return request.resource != null &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        (
+          request.resource.contentType.matches('image/(jpeg|png|webp)') ||
+          request.resource.contentType == 'video/mp4'
+        );
+    }
+
+    function isAllowedVerificationDoc() {
+      return request.resource != null &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        (
+          request.resource.contentType.matches('image/(jpeg|png|webp)') ||
+          request.resource.contentType == 'application/pdf'
+        );
+    }
+
+    // Profile avatars: publicly readable, owner-writable image <= 5 MB
+    match /avatars/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isOwner(uid) && isAllowedImage();
+    }
+
+    // Event posters: publicly readable, verified owner-writable image <= 5 MB
+    match /posters/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isEmailVerified() && isOwner(uid) && isAllowedImage();
+    }
+
+    // Community post media: publicly readable, verified owner-writable image/video <= 5 MB
+    match /posts/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isEmailVerified() && isOwner(uid) && isAllowedMedia();
+    }
+
+    // Private scout/organiser verification documents: ONLY owner or administrator
+    match /documents/{uid}/{fileName} {
+      allow read: if isOwner(uid) || isBootstrappedAdmin();
+      allow write: if isOwner(uid) && isAllowedVerificationDoc();
+    }
+
+    // Default deny everything else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

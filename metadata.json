@@ -1,0 +1,6 @@
+{
+  "name": "Khelvexa",
+  "description": "Every athlete deserves to be discovered. A dedicated sports technology platform for athletes to build their digital sports identity, track performance, showcase verified achievements, connect with scouts, and discover sporting events across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
